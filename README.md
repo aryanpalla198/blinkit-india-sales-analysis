@@ -1,4 +1,8 @@
-# Blinkit India Sales Analytics Dashboard (Excel)
+﻿# Blinkit India Sales Analytics Dashboard (Excel)
+
+[![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-f8cb46?style=for-the-badge&logo=githubpages&logoColor=111827)](https://aryanpalla198.github.io/blinkit-india-sales-analysis/) [![Download Excel](https://img.shields.io/badge/Download-Blinkit__India__Sales.xlsx-0c831f?style=for-the-badge&logo=microsoftexcel&logoColor=white)](https://github.com/aryanpalla198/blinkit-india-sales-analysis/raw/main/Blinkit_India_Sales.xlsx)
+
+**Live Interactive Dashboard:** https://aryanpalla198.github.io/blinkit-india-sales-analysis/
 
 An interactive **Microsoft Excel** business intelligence dashboard analyzing **197,430 Blinkit India orders** (**₹1.91 Cr** in total sales) across **28 Indian states, 28 major cities, 944 outlet locations, 9 product categories, and 30 products** from **January 1, 2025 to August 31, 2025**.
 

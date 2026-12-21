@@ -1,0 +1,1033 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blinkit India Sales Analytics Dashboard — Aryan Palla</title>
+  <meta name="description" content="Interactive sales analytics dashboard for Blinkit India (197,430 orders, ₹1.91 Cr revenue across 28 Indian states, Jan–Aug 2025) built from Microsoft Excel workbook." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192132;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #9aa6be;
+      --yellow: #f8cb46;
+      --yellow-soft: rgba(248, 203, 70, 0.14);
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --blue: #38bdf8;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 420px at 12% -10%, rgba(248, 203, 70, 0.10), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(22, 163, 74, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 23, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--yellow);
+      color: #111827;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 6px 20px rgba(248, 203, 70, 0.25);
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--yellow);
+      color: #111827;
+    }
+    .btn-primary:hover { background: #fcd562; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.22); }
+
+    /* Hero / Slicer Bar */
+    .hero {
+      padding: 28px 0 18px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-bright);
+      background: var(--green-soft);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 720px;
+      margin-top: 6px;
+    }
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+    .meta-pill strong { color: var(--text); }
+
+    .slicer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .slicer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .slicer-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--yellow);
+    }
+    .slicer-status {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .slicer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .pill:hover { color: var(--text); border-color: rgba(248, 203, 70, 0.45); }
+    .pill.active {
+      background: var(--yellow);
+      color: #111827;
+      border-color: var(--yellow);
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(248, 203, 70, 0.28);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--yellow), var(--green-bright));
+      opacity: 0.75;
+    }
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: clamp(22px, 2.2vw, 29px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 6px 0 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .kpi-sub strong { color: var(--green-bright); font-weight: 600; }
+
+    /* Charts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      white-space: nowrap;
+    }
+    .chart-box {
+      position: relative;
+      height: 270px;
+    }
+
+    /* States grid */
+    .state-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 13px;
+      outline: none;
+      width: 210px;
+    }
+    .search-input:focus { border-color: var(--yellow); }
+    .state-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 22px;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .state-row {
+      display: grid;
+      grid-template-columns: 28px 135px 1fr 98px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .state-rank {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .state-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--yellow));
+    }
+    .state-val {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      background: rgba(255,255,255,0.02);
+    }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Architecture / Formulas */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .ops-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .ops-item h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--yellow);
+    }
+    .ops-item p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    code.formula {
+      display: block;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.2px;
+      background: #0a0e16;
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      padding: 8px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 28px;
+      padding: 24px 0 36px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--yellow); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ops-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .state-list { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ops-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .state-row { grid-template-columns: 24px 105px 1fr 82px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo-badge">B</div>
+        <div>
+          <h1>Blinkit India Sales Analytics</h1>
+          <span>Interactive Excel BI Dashboard &middot; By Aryan Palla</span>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-secondary" href="https://github.com/aryanpalla198/blinkit-india-sales-analysis" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+          GitHub Repo
+        </a>
+        <a class="btn btn-primary" href="https://github.com/aryanpalla198/blinkit-india-sales-analysis/raw/main/Blinkit_India_Sales.xlsx" download>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Excel (.xlsx)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">&#9679; Live Interactive Preview of Blinkit_India_Sales.xlsx</div>
+          <h2>Pan-India Quick-Commerce Sales Dashboard</h2>
+          <p>
+            Exact metrics extracted from all <strong>197,430 rows</strong> of the Excel workbook (Jan 1 – Aug 31, 2025).
+            Use the Category slicer below to filter every KPI card, chart, state ranking, and product table — just like the Excel slicers.
+          </p>
+        </div>
+        <div class="meta-pills">
+          <span class="meta-pill"><strong>28</strong> States &amp; Cities</span>
+          <span class="meta-pill"><strong>944</strong> Outlets</span>
+          <span class="meta-pill"><strong>30</strong> Products</span>
+          <span class="meta-pill"><strong>5</strong> Pivot Tables</span>
+        </div>
+      </div>
+
+      <div class="slicer-card">
+        <div class="slicer-head">
+          <span class="slicer-label">Category Slicer</span>
+          <span class="slicer-status" id="slicerStatus">Showing all 9 categories (197,430 orders)</span>
+        </div>
+        <div class="slicer-pills" id="categoryPills"></div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Sales (INR)</div>
+        <div class="kpi-value" id="kpiSales">—</div>
+        <div class="kpi-sub" id="kpiSalesSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Orders</div>
+        <div class="kpi-value" id="kpiOrders">—</div>
+        <div class="kpi-sub" id="kpiOrdersSub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Avg Order Value (AOV)</div>
+        <div class="kpi-value" id="kpiAov">—</div>
+        <div class="kpi-sub">Total Sales &divide; Total Orders</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Average Rating</div>
+        <div class="kpi-value" id="kpiRating">—</div>
+        <div class="kpi-sub">Scale: <strong>1.5 – 5.0</strong> stars</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Rating Count</div>
+        <div class="kpi-value" id="kpiRatingCount">—</div>
+        <div class="kpi-sub">Verified customer reviews</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Total Sales by Month</h3>
+            <div class="card-sub">Monthly trend from Jan 2025 to Aug 2025 (PivotTable8)</div>
+          </div>
+          <span class="badge" id="peakMonthBadge">Peak: —</span>
+        </div>
+        <div class="chart-box"><canvas id="monthChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Day-wise Total Sales</h3>
+            <div class="card-sub">Weekly demand pattern Sunday – Saturday (PivotTable9)</div>
+          </div>
+          <span class="badge" id="peakDayBadge">Peak: —</span>
+        </div>
+        <div class="chart-box"><canvas id="dayChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Indian FY Quarterly Performance</h3>
+            <div class="card-sub">Q4 (Jan–Mar), Q1 (Apr–Jun), Q2 (Jul–Aug partial) &middot; PivotTable11</div>
+          </div>
+          <span class="badge">Indian Financial Year</span>
+        </div>
+        <div class="chart-box"><canvas id="quarterChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Revenue by Category</h3>
+            <div class="card-sub">Click any bar to slice the entire dashboard</div>
+          </div>
+          <span class="badge">All 9 Categories</span>
+        </div>
+        <div class="chart-box"><canvas id="catChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;">
+      <div class="card-head">
+        <div>
+          <h3>State-wise Sales Distribution (28 Indian States)</h3>
+          <div class="card-sub">Dynamic ranking updating live with the Category slicer (mirrors Excel India Map chart &amp; PivotTable10)</div>
+        </div>
+        <div class="state-controls">
+          <input class="search-input" type="text" id="stateSearch" placeholder="Search state (e.g., Karnataka)..." />
+        </div>
+      </div>
+      <div class="state-list" id="stateList"></div>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;">
+      <div class="card-head">
+        <div>
+          <h3>Product Performance Breakdown</h3>
+          <div class="card-sub" id="prodSub">Showing all 30 products ranked by total sales</div>
+        </div>
+        <span class="badge" id="prodCountBadge">30 Products</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th class="num">Orders</th>
+              <th class="num">Total Sales (INR)</th>
+              <th class="num">AOV (INR)</th>
+              <th class="num">Avg Rating</th>
+              <th class="num">Rating Count</th>
+            </tr>
+          </thead>
+          <tbody id="prodTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>Inside the Excel Workbook — Operations &amp; Formulas</h3>
+          <div class="card-sub">Key Excel BI engineering implemented in <code>Blinkit_India_Sales.xlsx</code> (5 sheets &middot; 18.4 MB)</div>
+        </div>
+        <span class="badge">Native Excel BI</span>
+      </div>
+      <div class="ops-grid">
+        <div class="ops-item">
+          <h4>1. Structured Table &amp; Schema</h4>
+          <p>Raw dataset converted into named Excel Table <strong>blinkit</strong> (<code>A1:L197431</code>, 197,430 rows &times; 12 columns) with structured references.</p>
+          <code class="formula">=TEXT(blinkit[[#This Row],[Order Date]],"dddd")</code>
+        </div>
+        <div class="ops-item">
+          <h4>2. Indian FY Quarter Formula</h4>
+          <p>Mapped calendar dates into Indian Financial Year quarters (Apr–Jun = Q1, Jul–Sep = Q2, Oct–Dec = Q3, Jan–Mar = Q4).</p>
+          <code class="formula">="Q"&amp;CHOOSE(MONTH(blinkit[[#This Row],[Order Date]]),4,4,4,1,1,1,2,2,2,3,3,3)</code>
+        </div>
+        <div class="ops-item">
+          <h4>3. Dynamic GETPIVOTDATA KPIs</h4>
+          <p>AOV recalculates cleanly under any slicer selection, and Dashboard KPI cards link directly to <code>KPI!A8:E8</code>.</p>
+          <code class="formula">=GETPIVOTDATA("Total Sales",$A$4)/GETPIVOTDATA("Total Orders",$A$4)</code>
+        </div>
+        <div class="ops-item">
+          <h4>4. Slicer-Reactive India Map</h4>
+          <p>Worked around Excel's map-chart PivotTable limitation via a staging range (<code>Charts!D38:E65</code>) fed by <code>GETPIVOTDATA</code>.</p>
+          <code class="formula">=GETPIVOTDATA("Price (INR)",A37,"State",A38)</code>
+        </div>
+        <div class="ops-item">
+          <h4>5. 5 Linked Pivot Tables</h4>
+          <p>Shared Pivot Cache (197,430 records) with grouped date fields powering KPI, Monthly, Day-of-Week, State, and Indian FY Quarter views.</p>
+          <code class="formula">PivotTable7..11 (Days &amp; Months grouped)</code>
+        </div>
+        <div class="ops-item">
+          <h4>6. Connected Slicers</h4>
+          <p>5 Slicer Caches (<code>State</code>, <code>City</code>, <code>Day of the Week</code>, <code>Location</code>, <code>Category</code>) with 3 executive slicers exposed on Dashboard.</p>
+          <code class="formula">Saved view: Category = "Fruits &amp; Vegetables"</code>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        Built from <strong>Blinkit_India_Sales.xlsx</strong> &middot; 197,430 records verified directly from Pivot Cache &middot;
+        Authored by <a href="https://github.com/aryanpalla198" target="_blank" rel="noopener">Aryan Palla</a>
+      </div>
+      <div>
+        <a href="https://github.com/aryanpalla198/blinkit-india-sales-analysis" target="_blank" rel="noopener">Source Repository &rarr;</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const DATA = {"states":["Karnataka","Maharashtra","Tamil Nadu","Delhi","Telangana","West Bengal","Gujarat","Rajasthan","Uttar Pradesh","Punjab","Madhya Pradesh","Bihar","Odisha","Haryana","Kerala","Jharkhand","Assam","Chhattisgarh","Uttarakhand","Himachal Pradesh","Goa","Jammu and Kashmir","Tripura","Manipur","Meghalaya","Nagaland","Mizoram","Sikkim"],"days":["Sunday","Thursday","Wednesday","Tuesday","Friday","Saturday","Monday"],"months":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"],"categories":["Snacks","Dairy & Eggs","Staples","Fruits & Vegetables","Beverages","Household","Personal Care","Bakery","Frozen Foods"],"quarters":["Q1","Q4","Q2"],"products":[{"name":"Potato Chips 100 g","cat":"Snacks","orders":8537,"sales":341718.76,"rating":4.34,"ratingCount":245040},{"name":"Curd 400 g","cat":"Dairy & Eggs","orders":8700,"sales":391881.43,"rating":4.34,"ratingCount":249540},{"name":"Namkeen 200 g","cat":"Snacks","orders":8577,"sales":557973.55,"rating":4.35,"ratingCount":226375},{"name":"Rice 5 kg","cat":"Staples","orders":7971,"sales":2708808.77,"rating":4.35,"ratingCount":219210},{"name":"Apple 500 g","cat":"Fruits & Vegetables","orders":9594,"sales":1151677.85,"rating":4.34,"ratingCount":285260},{"name":"Toor Dal 1 kg","cat":"Staples","orders":8046,"sales":1328821.32,"rating":4.34,"ratingCount":235666},{"name":"Onion 1 kg","cat":"Fruits & Vegetables","orders":9368,"sales":515915.41,"rating":4.34,"ratingCount":260050},{"name":"Orange Juice 1 L","cat":"Beverages","orders":6428,"sales":706886.46,"rating":4.34,"ratingCount":186455},{"name":"Banana 6 pcs","cat":"Fruits & Vegetables","orders":9478,"sales":426671.50,"rating":4.34,"ratingCount":257254},{"name":"Coffee 100 g","cat":"Beverages","orders":6665,"sales":1196866.30,"rating":4.33,"ratingCount":197783},{"name":"Potato 1 kg","cat":"Fruits & Vegetables","orders":9500,"sales":455443.29,"rating":4.34,"ratingCount":281163},{"name":"Paneer 200 g","cat":"Dairy & Eggs","orders":8976,"sales":853249.95,"rating":4.34,"ratingCount":246489},{"name":"Dishwash Liquid 500 ml","cat":"Household","orders":3355,"sales":352433.68,"rating":4.34,"ratingCount":93404},{"name":"Biscuits 200 g","cat":"Snacks","orders":8568,"sales":385180.48,"rating":4.34,"ratingCount":244815},{"name":"Shampoo 180 ml","cat":"Personal Care","orders":3276,"sales":491346.80,"rating":4.33,"ratingCount":94646},{"name":"Eggs 6 pcs","cat":"Dairy & Eggs","orders":8908,"sales":578225.68,"rating":4.34,"ratingCount":250619},{"name":"Buns 4 pcs","cat":"Bakery","orders":3920,"sales":156923.64,"rating":4.34,"ratingCount":110006},{"name":"Tea 250 g","cat":"Beverages","orders":6650,"sales":962970.03,"rating":4.34,"ratingCount":181223},{"name":"Tomato 500 g","cat":"Fruits & Vegetables","orders":9474,"sales":331519.77,"rating":4.34,"ratingCount":257517},{"name":"Frozen Peas 500 g","cat":"Frozen Foods","orders":2851,"sales":241969.25,"rating":4.35,"ratingCount":77662},{"name":"Sugar 1 kg","cat":"Staples","orders":7909,"sales":379344.44,"rating":4.35,"ratingCount":228812},{"name":"Atta 5 kg","cat":"Staples","orders":7740,"sales":2011115.49,"rating":4.34,"ratingCount":221312},{"name":"Bread 400 g","cat":"Bakery","orders":3930,"sales":188554.29,"rating":4.35,"ratingCount":121020},{"name":"Milk 500 ml","cat":"Dairy & Eggs","orders":8865,"sales":283228.96,"rating":4.34,"ratingCount":235830},{"name":"Rusk 200 g","cat":"Bakery","orders":3972,"sales":238451.36,"rating":4.34,"ratingCount":116567},{"name":"Detergent 1 kg","cat":"Household","orders":3363,"sales":537515.74,"rating":4.32,"ratingCount":96814},{"name":"Frozen Fries 500 g","cat":"Frozen Foods","orders":2894,"sales":376416.55,"rating":4.34,"ratingCount":77344},{"name":"Toothpaste 150 g","cat":"Personal Care","orders":3283,"sales":311329.51,"rating":4.34,"ratingCount":95661},{"name":"Floor Cleaner 1 L","cat":"Household","orders":3299,"sales":511651.54,"rating":4.34,"ratingCount":100391},{"name":"Soap 125 g","cat":"Personal Care","orders":3333,"sales":149602.09,"rating":4.34,"ratingCount":97646}],"slices":{"Snacks":{"orders":25682,"sales":1284872.79,"rating":4.34,"ratingCount":716230,"months":[{"s":163303.02,"o":3250},{"s":158820.23,"o":3148},{"s":155230.46,"o":3133},{"s":157201.80,"o":3156},{"s":160308.79,"o":3202},{"s":159577.54,"o":3178},{"s":164414.48,"o":3295},{"s":166016.47,"o":3320}],"days":[{"s":183776.66,"o":3701},{"s":188285.34,"o":3760},{"s":183653.06,"o":3651},{"s":177552.60,"o":3538},{"s":187537.84,"o":3752},{"s":183955.88,"o":3674},{"s":180111.41,"o":3606}],"quarters":[{"s":477088.13,"o":9536},{"s":477353.71,"o":9531},{"s":330430.95,"o":6615}],"states":[{"s":132904.82,"o":2665},{"s":68682.06,"o":1361},{"s":65222.82,"o":1307},{"s":67509.99,"o":1338},{"s":67121.05,"o":1341},{"s":66364.76,"o":1319},{"s":66921.56,"o":1332},{"s":66439.12,"o":1323},{"s":66865.19,"o":1322},{"s":65250.32,"o":1307},{"s":49348.05,"o":990},{"s":32280.70,"o":649},{"s":31053.90,"o":614},{"s":31724.28,"o":633},{"s":33415.89,"o":655},{"s":34142.43,"o":695},{"s":33077.44,"o":667},{"s":31994.42,"o":642},{"s":31586.34,"o":630},{"s":31621.73,"o":638},{"s":35195.49,"o":703},{"s":32465.01,"o":665},{"s":31827.87,"o":632},{"s":28721.12,"o":578},{"s":33187.69,"o":669},{"s":15280.78,"o":310},{"s":20575.54,"o":413},{"s":14092.42,"o":284}]},"Dairy & Eggs":{"orders":35449,"sales":2106586.02,"rating":4.34,"ratingCount":982478,"months":[{"s":271742.94,"o":4574},{"s":252757.66,"o":4226},{"s":257659.21,"o":4329},{"s":259224.02,"o":4354},{"s":272386.95,"o":4632},{"s":259552.99,"o":4382},{"s":268488.52,"o":4499},{"s":264773.73,"o":4453}],"days":[{"s":307430.38,"o":5169},{"s":303434.19,"o":5106},{"s":301284.16,"o":5086},{"s":292319.13,"o":4884},{"s":297907.47,"o":5036},{"s":310022.06,"o":5236},{"s":294188.63,"o":4932}],"quarters":[{"s":791163.96,"o":13368},{"s":782159.81,"o":13129},{"s":533262.25,"o":8952}],"states":[{"s":206567.97,"o":3524},{"s":116667.51,"o":1941},{"s":104120.74,"o":1778},{"s":107765.21,"o":1808},{"s":110636.61,"o":1859},{"s":106557.95,"o":1771},{"s":105611.29,"o":1797},{"s":107771.91,"o":1805},{"s":109074.47,"o":1832},{"s":105455.72,"o":1794},{"s":82263.26,"o":1370},{"s":52875.38,"o":889},{"s":52275.25,"o":874},{"s":57136.36,"o":971},{"s":55767.93,"o":926},{"s":54831.46,"o":928},{"s":55213.81,"o":915},{"s":52698.18,"o":883},{"s":56749.66,"o":952},{"s":54156.88,"o":922},{"s":51094.72,"o":874},{"s":53335.37,"o":881},{"s":52495.68,"o":880},{"s":55881.24,"o":935},{"s":58106.36,"o":962},{"s":23503.34,"o":400},{"s":34386.24,"o":581},{"s":23585.52,"o":397}]},"Staples":{"orders":31666,"sales":6428090.02,"rating":4.34,"ratingCount":905000,"months":[{"s":820131.74,"o":4041},{"s":756262.11,"o":3698},{"s":813393.30,"o":4017},{"s":799493.10,"o":3929},{"s":816288.18,"o":4032},{"s":808249.60,"o":3946},{"s":796653.45,"o":3963},{"s":817618.54,"o":4040}],"days":[{"s":926643.62,"o":4574},{"s":941686.06,"o":4552},{"s":903290.49,"o":4463},{"s":907560.13,"o":4494},{"s":924355.89,"o":4587},{"s":928356.43,"o":4584},{"s":896197.40,"o":4412}],"quarters":[{"s":2424030.88,"o":11907},{"s":2389787.15,"o":11756},{"s":1614271.99,"o":8003}],"states":[{"s":649542.96,"o":3216},{"s":348526.18,"o":1725},{"s":315761.91,"o":1589},{"s":332676.15,"o":1661},{"s":342128.34,"o":1654},{"s":337729.75,"o":1634},{"s":351788.90,"o":1720},{"s":329241.84,"o":1627},{"s":326125.00,"o":1614},{"s":325312.96,"o":1586},{"s":238339.90,"o":1185},{"s":170396.53,"o":816},{"s":158760.60,"o":788},{"s":154894.94,"o":767},{"s":165447.13,"o":833},{"s":171253.76,"o":815},{"s":164738.66,"o":816},{"s":164769.39,"o":811},{"s":166192.85,"o":818},{"s":169711.31,"o":825},{"s":150986.08,"o":751},{"s":170006.66,"o":814},{"s":168692.14,"o":833},{"s":149190.75,"o":773},{"s":163942.74,"o":813},{"s":73367.42,"o":368},{"s":95131.61,"o":456},{"s":73433.56,"o":358}]},"Fruits & Vegetables":{"orders":47414,"sales":2881227.82,"rating":4.34,"ratingCount":1341244,"months":[{"s":374048.38,"o":6099},{"s":341442.93,"o":5585},{"s":350576.39,"o":5788},{"s":360032.68,"o":5951},{"s":368463.31,"o":6095},{"s":359123.67,"o":5863},{"s":362087.16,"o":5952},{"s":365453.30,"o":6081}],"days":[{"s":409738.35,"o":6730},{"s":412962.27,"o":6785},{"s":418343.51,"o":6885},{"s":403232.82,"o":6578},{"s":408653.00,"o":6743},{"s":425198.35,"o":7021},{"s":403099.52,"o":6672}],"quarters":[{"s":1087619.66,"o":17909},{"s":1066067.70,"o":17472},{"s":727540.46,"o":12033}],"states":[{"s":293814.38,"o":4836},{"s":148971.78,"o":2464},{"s":149137.38,"o":2413},{"s":146638.66,"o":2439},{"s":154826.27,"o":2499},{"s":142954.33,"o":2365},{"s":145310.36,"o":2417},{"s":151863.69,"o":2493},{"s":154719.37,"o":2554},{"s":147463.84,"o":2440},{"s":106875.04,"o":1730},{"s":72483.30,"o":1191},{"s":75531.47,"o":1219},{"s":70229.34,"o":1148},{"s":68039.05,"o":1152},{"s":75598.06,"o":1236},{"s":75299.12,"o":1218},{"s":73175.05,"o":1200},{"s":68054.32,"o":1145},{"s":72309.90,"o":1206},{"s":76579.37,"o":1263},{"s":69398.67,"o":1189},{"s":75148.90,"o":1233},{"s":77053.70,"o":1261},{"s":80456.32,"o":1295},{"s":34069.13,"o":568},{"s":45728.93,"o":759},{"s":29498.09,"o":481}]},"Beverages":{"orders":19743,"sales":2866722.79,"rating":4.34,"ratingCount":565461,"months":[{"s":371473.15,"o":2555},{"s":337623.49,"o":2327},{"s":352397.70,"o":2407},{"s":359854.25,"o":2494},{"s":352606.11,"o":2424},{"s":350739.50,"o":2411},{"s":374480.49,"o":2577},{"s":367548.10,"o":2548}],"days":[{"s":410927.40,"o":2803},{"s":408680.74,"o":2802},{"s":419322.67,"o":2886},{"s":395086.87,"o":2728},{"s":411331.75,"o":2839},{"s":422346.09,"o":2928},{"s":399027.27,"o":2757}],"quarters":[{"s":1063199.86,"o":7329},{"s":1061494.34,"o":7289},{"s":742028.59,"o":5125}],"states":[{"s":303027.90,"o":2086},{"s":154991.05,"o":1068},{"s":142965.63,"o":986},{"s":142775.83,"o":990},{"s":148140.92,"o":1031},{"s":150898.98,"o":1032},{"s":148352.57,"o":1025},{"s":152171.68,"o":1033},{"s":147513.69,"o":1014},{"s":143583.51,"o":991},{"s":106433.78,"o":738},{"s":72588.15,"o":493},{"s":75287.83,"o":518},{"s":75511.00,"o":522},{"s":69727.06,"o":482},{"s":72746.13,"o":502},{"s":75209.04,"o":508},{"s":72086.91,"o":505},{"s":75723.77,"o":524},{"s":71539.35,"o":496},{"s":71817.44,"o":497},{"s":69177.79,"o":471},{"s":72579.90,"o":503},{"s":76214.12,"o":520},{"s":70820.29,"o":495},{"s":30831.88,"o":210},{"s":43516.98,"o":294},{"s":30489.61,"o":209}]},"Household":{"orders":10017,"sales":1401600.96,"rating":4.33,"ratingCount":290609,"months":[{"s":182297.44,"o":1304},{"s":163166.66,"o":1167},{"s":174200.23,"o":1256},{"s":177761.01,"o":1268},{"s":180253.04,"o":1275},{"s":175724.77,"o":1263},{"s":168756.03,"o":1208},{"s":179441.78,"o":1276}],"days":[{"s":207823.25,"o":1484},{"s":198439.43,"o":1419},{"s":194755.58,"o":1385},{"s":191731.40,"o":1370},{"s":202295.99,"o":1444},{"s":212426.09,"o":1523},{"s":194129.22,"o":1392}],"quarters":[{"s":533738.82,"o":3806},{"s":519664.33,"o":3727},{"s":348197.81,"o":2484}],"states":[{"s":138774.22,"o":998},{"s":73128.88,"o":525},{"s":73730.78,"o":524},{"s":71705.51,"o":503},{"s":76009.90,"o":541},{"s":70180.07,"o":504},{"s":71196.40,"o":512},{"s":76150.26,"o":539},{"s":70089.34,"o":505},{"s":70885.11,"o":504},{"s":55741.61,"o":400},{"s":35105.55,"o":256},{"s":40537.51,"o":294},{"s":34418.86,"o":245},{"s":36145.70,"o":260},{"s":31469.01,"o":226},{"s":35608.35,"o":253},{"s":37831.56,"o":267},{"s":36892.42,"o":264},{"s":38736.19,"o":277},{"s":32053.82,"o":227},{"s":38453.92,"o":272},{"s":31569.84,"o":226},{"s":35436.08,"o":252},{"s":35891.52,"o":260},{"s":18082.35,"o":126},{"s":23046.81,"o":164},{"s":12729.39,"o":93}]},"Personal Care":{"orders":9892,"sales":952278.40,"rating":4.34,"ratingCount":287953,"months":[{"s":124374.94,"o":1274},{"s":108285.92,"o":1119},{"s":119590.80,"o":1234},{"s":119560.34,"o":1221},{"s":122946.98,"o":1301},{"s":114556.00,"o":1198},{"s":121501.81,"o":1262},{"s":121461.61,"o":1283}],"days":[{"s":142954.15,"o":1446},{"s":137997.31,"o":1447},{"s":139246.99,"o":1455},{"s":133616.72,"o":1378},{"s":136108.40,"o":1420},{"s":135653.61,"o":1410},{"s":126701.22,"o":1336}],"quarters":[{"s":357063.32,"o":3720},{"s":352251.66,"o":3627},{"s":242963.42,"o":2545}],"states":[{"s":91691.08,"o":954},{"s":53490.10,"o":553},{"s":49766.45,"o":518},{"s":50756.04,"o":525},{"s":50499.99,"o":497},{"s":48439.32,"o":507},{"s":44579.71,"o":466},{"s":52558.14,"o":534},{"s":47675.39,"o":486},{"s":50957.02,"o":520},{"s":33955.34,"o":356},{"s":25346.15,"o":270},{"s":26591.85,"o":275},{"s":23818.86,"o":260},{"s":24481.19,"o":260},{"s":24600.36,"o":260},{"s":19000.23,"o":213},{"s":25092.76,"o":273},{"s":28762.26,"o":274},{"s":27005.70,"o":269},{"s":24353.29,"o":253},{"s":25170.93,"o":265},{"s":22458.40,"o":244},{"s":22837.65,"o":251},{"s":24152.98,"o":245},{"s":9165.92,"o":106},{"s":15246.96,"o":158},{"s":9824.33,"o":100}]},"Bakery":{"orders":11822,"sales":583929.29,"rating":4.35,"ratingCount":347593,"months":[{"s":76872.74,"o":1561},{"s":67021.28,"o":1355},{"s":74201.79,"o":1496},{"s":73171.44,"o":1483},{"s":74873.59,"o":1514},{"s":71270.89,"o":1440},{"s":71738.91,"o":1456},{"s":74778.65,"o":1517}],"days":[{"s":86896.21,"o":1745},{"s":85595.58,"o":1745},{"s":82502.98,"o":1672},{"s":80499.92,"o":1639},{"s":81618.32,"o":1652},{"s":85763.97,"o":1732},{"s":81052.31,"o":1637}],"quarters":[{"s":219315.92,"o":4437},{"s":218095.81,"o":4412},{"s":146517.56,"o":2973}],"states":[{"s":60340.72,"o":1225},{"s":28566.87,"o":581},{"s":30453.07,"o":615},{"s":30668.06,"o":624},{"s":29459.50,"o":588},{"s":30549.16,"o":621},{"s":31465.83,"o":636},{"s":30169.53,"o":610},{"s":29879.43,"o":606},{"s":31301.19,"o":630},{"s":23312.05,"o":471},{"s":15557.40,"o":316},{"s":13920.64,"o":285},{"s":14659.97,"o":299},{"s":14419.17,"o":293},{"s":14398.56,"o":296},{"s":13986.92,"o":281},{"s":14339.59,"o":290},{"s":16815.47,"o":340},{"s":13529.69,"o":276},{"s":16301.52,"o":327},{"s":15912.85,"o":323},{"s":15043.85,"o":303},{"s":14015.43,"o":283},{"s":14507.03,"o":294},{"s":6486.02,"o":129},{"s":8199.67,"o":163},{"s":5670.10,"o":117}]},"Frozen Foods":{"orders":5745,"sales":618385.80,"rating":4.34,"ratingCount":155006,"months":[{"s":79467.96,"o":740},{"s":72416.43,"o":671},{"s":79961.20,"o":742},{"s":78452.14,"o":732},{"s":76630.75,"o":715},{"s":75467.96,"o":704},{"s":78846.98,"o":728},{"s":77142.38,"o":713}],"days":[{"s":88326.59,"o":822},{"s":91320.29,"o":841},{"s":87097.06,"o":804},{"s":87113.56,"o":806},{"s":87319.94,"o":815},{"s":88189.77,"o":830},{"s":89018.59,"o":827}],"quarters":[{"s":230550.85,"o":2151},{"s":231845.59,"o":2153},{"s":155989.36,"o":1441}],"states":[{"s":61123.87,"o":573},{"s":31143.06,"o":289},{"s":33565.34,"o":312},{"s":32425.70,"o":303},{"s":32180.18,"o":299},{"s":31924.10,"o":293},{"s":30115.14,"o":280},{"s":34969.85,"o":322},{"s":27370.24,"o":259},{"s":31494.81,"o":293},{"s":25302.26,"o":236},{"s":13328.81,"o":120},{"s":16729.65,"o":151},{"s":17591.69,"o":160},{"s":18377.66,"o":168},{"s":15318.24,"o":143},{"s":16939.61,"o":161},{"s":16297.75,"o":154},{"s":15130.14,"o":137},{"s":15120.36,"o":145},{"s":14907.72,"o":135},{"s":12980.62,"o":122},{"s":15943.46,"o":152},{"s":16039.77,"o":150},{"s":16786.46,"o":150},{"s":7039.70,"o":69},{"s":10823.57,"o":103},{"s":7416.04,"o":66}]},"All":{"orders":197430,"sales":19123693.89,"rating":4.34,"ratingCount":5591574,"months":[{"s":2463712.31,"o":25398},{"s":2257796.71,"o":23296},{"s":2377211.08,"o":24402},{"s":2384750.78,"o":24588},{"s":2424757.70,"o":25190},{"s":2374262.92,"o":24385},{"s":2406967.83,"o":24940},{"s":2434234.56,"o":25231}],"days":[{"s":2764516.61,"o":28474},{"s":2768401.21,"o":28457},{"s":2729496.50,"o":28287},{"s":2668713.15,"o":27415},{"s":2737128.60,"o":28288},{"s":2791912.25,"o":28938},{"s":2663525.57,"o":27571}],"quarters":[{"s":7183771.40,"o":74163},{"s":7098720.10,"o":73096},{"s":4841202.39,"o":50171}],"states":[{"s":1937787.92,"o":20077},{"s":1024167.49,"o":10507},{"s":964724.12,"o":10042},{"s":982921.15,"o":10191},{"s":1011002.76,"o":10309},{"s":985598.42,"o":10046},{"s":995341.76,"o":10185},{"s":1001336.02,"o":10286},{"s":979312.12,"o":10192},{"s":971704.48,"o":10065},{"s":721571.29,"o":7476},{"s":489961.97,"o":5000},{"s":490688.70,"o":5018},{"s":479985.30,"o":5005},{"s":485820.78,"o":5029},{"s":494358.01,"o":5101},{"s":489073.18,"o":5032},{"s":488285.61,"o":5025},{"s":495907.23,"o":5084},{"s":493731.11,"o":5054},{"s":473289.45,"o":5030},{"s":486901.82,"o":5002},{"s":485760.04,"o":5006},{"s":475389.86,"o":5003},{"s":497851.39,"o":5183},{"s":217826.54,"o":2286},{"s":296656.31,"o":3091},{"s":206739.06,"o":2105}]}}};
+
+    const fmtINR = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+    const fmtINR2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = new Intl.NumberFormat('en-IN');
+
+    function shortINR(v) {
+      if (v >= 1e7) return '₹' + (v / 1e7).toFixed(2) + ' Cr';
+      if (v >= 1e5) return '₹' + (v / 1e5).toFixed(2) + ' L';
+      if (v >= 1e3) return '₹' + (v / 1e3).toFixed(1) + 'K';
+      return '₹' + v.toFixed(0);
+    }
+
+    function shortNum(v) {
+      if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+      if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+      return String(v);
+    }
+
+    let activeCategory = 'All';
+    let monthChart, dayChart, quarterChart, catChart;
+
+    const chartDefaults = {
+      color: '#9aa6be',
+      font: { family: 'Inter, system-ui, sans-serif', size: 12 }
+    };
+    Chart.defaults.color = chartDefaults.color;
+    Chart.defaults.font.family = chartDefaults.font.family;
+
+    function buildPills() {
+      const container = document.getElementById('categoryPills');
+      const items = ['All', ...DATA.categories];
+      container.innerHTML = '';
+      items.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat === 'All' ? 'All Categories' : cat;
+        btn.onclick = () => selectCategory(cat);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('#categoryPills .pill').forEach(p => {
+        const isAll = p.textContent === 'All Categories';
+        p.classList.toggle('active', (isAll && cat === 'All') || p.textContent === cat);
+      });
+      renderDashboard();
+    }
+
+    function renderKPIs(slice) {
+      const all = DATA.slices['All'];
+      const aov = slice.sales / slice.orders;
+      const salesShare = (100 * slice.sales / all.sales).toFixed(1);
+      const orderShare = (100 * slice.orders / all.orders).toFixed(1);
+
+      document.getElementById('kpiSales').textContent = shortINR(slice.sales);
+      document.getElementById('kpiSalesSub').innerHTML = `₹${fmtINR(slice.sales)} (${salesShare}% of total)`;
+      document.getElementById('kpiOrders').textContent = fmtInt.format(slice.orders);
+      document.getElementById('kpiOrdersSub').innerHTML = `<strong>${orderShare}%</strong> of all orders`;
+      document.getElementById('kpiAov').textContent = '₹' + fmtINR2.format(aov);
+      document.getElementById('kpiRating').textContent = slice.rating.toFixed(2);
+      document.getElementById('kpiRatingCount').textContent = shortNum(slice.ratingCount);
+
+      const statusEl = document.getElementById('slicerStatus');
+      if (activeCategory === 'All') {
+        statusEl.textContent = `Showing all 9 categories (${fmtInt.format(slice.orders)} orders)`;
+      } else if (activeCategory === 'Fruits & Vegetables') {
+        statusEl.innerHTML = `Showing <strong>Fruits &amp; Vegetables</strong> (${fmtInt.format(slice.orders)} orders) &mdash; matches saved Excel Dashboard view`;
+      } else {
+        statusEl.innerHTML = `Showing <strong>${activeCategory}</strong> (${fmtInt.format(slice.orders)} orders)`;
+      }
+    }
+
+    function renderCharts(slice) {
+      // 1. Month Chart
+      const mVals = slice.months.map(x => Number(x.s.toFixed(2)));
+      const maxMIdx = mVals.indexOf(Math.max(...mVals));
+      document.getElementById('peakMonthBadge').textContent = `Peak: ${DATA.months[maxMIdx]} (${shortINR(mVals[maxMIdx])})`;
+
+      const mCtx = document.getElementById('monthChart').getContext('2d');
+      const mGrad = mCtx.createLinearGradient(0, 0, 0, 260);
+      mGrad.addColorStop(0, 'rgba(248, 203, 70, 0.35)');
+      mGrad.addColorStop(1, 'rgba(248, 203, 70, 0.01)');
+
+      if (monthChart) monthChart.destroy();
+      monthChart = new Chart(mCtx, {
+        type: 'line',
+        data: {
+          labels: DATA.months,
+          datasets: [{
+            label: 'Total Sales (INR)',
+            data: mVals,
+            borderColor: '#f8cb46',
+            backgroundColor: mGrad,
+            fill: true,
+            tension: 0.32,
+            borderWidth: 3,
+            pointBackgroundColor: mVals.map((_, i) => i === maxMIdx ? '#22c55e' : '#f8cb46'),
+            pointRadius: mVals.map((_, i) => i === maxMIdx ? 6 : 4),
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Sales: ₹${fmtINR2.format(ctx.parsed.y)} (${fmtInt.format(slice.months[ctx.dataIndex].o)} orders)`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              ticks: { callback: v => shortINR(v) }
+            }
+          }
+        }
+      });
+
+      // 2. Day Chart (Sunday -> Saturday)
+      const dayOrder = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const dayData = dayOrder.map(name => {
+        const idx = DATA.days.indexOf(name);
+        return idx >= 0 ? slice.days[idx] : { s: 0, o: 0 };
+      });
+      const dVals = dayData.map(x => Number(x.s.toFixed(2)));
+      const maxDIdx = dVals.indexOf(Math.max(...dVals));
+      document.getElementById('peakDayBadge').textContent = `Peak: ${dayOrder[maxDIdx].slice(0,3)} (${shortINR(dVals[maxDIdx])})`;
+
+      if (dayChart) dayChart.destroy();
+      dayChart = new Chart(document.getElementById('dayChart'), {
+        type: 'bar',
+        data: {
+          labels: dayOrder.map(d => d.slice(0, 3)),
+          datasets: [{
+            label: 'Total Sales (INR)',
+            data: dVals,
+            backgroundColor: dVals.map((_, i) => i === maxDIdx ? '#f8cb46' : 'rgba(34, 197, 94, 0.72)'),
+            borderRadius: 8,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => dayOrder[items[0].dataIndex],
+                label: ctx => ` Sales: ₹${fmtINR2.format(ctx.parsed.y)} (${fmtInt.format(dayData[ctx.dataIndex].o)} orders)`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              ticks: { callback: v => shortINR(v) }
+            }
+          }
+        }
+      });
+
+      // 3. Indian FY Quarter Chart (ordered Q4 -> Q1 -> Q2 chronologically)
+      const qMeta = [
+        { key: 'Q4', label: 'FY Q4 (Jan–Mar)' },
+        { key: 'Q1', label: 'FY Q1 (Apr–Jun)' },
+        { key: 'Q2', label: 'FY Q2 (Jul–Aug*)' }
+      ];
+      const qRows = qMeta.map(qm => {
+        const idx = DATA.quarters.indexOf(qm.key);
+        return idx >= 0 ? slice.quarters[idx] : { s: 0, o: 0 };
+      });
+      if (quarterChart) quarterChart.destroy();
+      quarterChart = new Chart(document.getElementById('quarterChart'), {
+        type: 'bar',
+        data: {
+          labels: qMeta.map(q => q.label),
+          datasets: [{
+            label: 'Total Sales (INR)',
+            data: qRows.map(x => Number(x.s.toFixed(2))),
+            backgroundColor: ['#38bdf8', '#22c55e', '#f8cb46'],
+            borderRadius: 10,
+            maxBarThickness: 72
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Sales: ₹${fmtINR2.format(ctx.parsed.y)} (${fmtInt.format(qRows[ctx.dataIndex].o)} orders)`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              ticks: { callback: v => shortINR(v) }
+            }
+          }
+        }
+      });
+
+      // 4. Category Chart (always shows all 9 so user can compare & click to slice!)
+      const catSorted = DATA.categories
+        .map(c => ({ name: c, sales: DATA.slices[c].sales, orders: DATA.slices[c].orders }))
+        .sort((a, b) => b.sales - a.sales);
+
+      if (catChart) catChart.destroy();
+      catChart = new Chart(document.getElementById('catChart'), {
+        type: 'bar',
+        data: {
+          labels: catSorted.map(c => c.name),
+          datasets: [{
+            label: 'Total Sales (INR)',
+            data: catSorted.map(c => c.sales),
+            backgroundColor: catSorted.map(c =>
+              activeCategory === 'All' || activeCategory === c.name
+                ? (c.name === activeCategory ? '#f8cb46' : 'rgba(34, 197, 94, 0.78)')
+                : 'rgba(255, 255, 255, 0.14)'
+            ),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (els.length > 0) {
+              const clicked = catSorted[els[0].index].name;
+              selectCategory(clicked === activeCategory ? 'All' : clicked);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const row = catSorted[ctx.dataIndex];
+                  return ` ₹${fmtINR2.format(row.sales)} (${fmtInt.format(row.orders)} orders)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              ticks: { callback: v => shortINR(v) }
+            },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderStates(slice) {
+      const q = document.getElementById('stateSearch').value.trim().toLowerCase();
+      const rows = DATA.states
+        .map((name, i) => ({ name, sales: slice.states[i].s, orders: slice.states[i].o }))
+        .sort((a, b) => b.sales - a.sales)
+        .map((r, i) => ({ ...r, rank: i + 1 }))
+        .filter(r => !q || r.name.toLowerCase().includes(q));
+
+      const maxSales = Math.max(...rows.map(r => r.sales), 1);
+      const list = document.getElementById('stateList');
+      if (!rows.length) {
+        list.innerHTML = `<div style="color:var(--muted);padding:12px;">No states matching "${q}".</div>`;
+        return;
+      }
+      list.innerHTML = rows.map(r => `
+        <div class="state-row" title="${r.name}: ₹${fmtINR2.format(r.sales)} (${fmtInt.format(r.orders)} orders)">
+          <span class="state-rank">${r.rank}</span>
+          <span class="state-name">${r.name}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(100 * r.sales / maxSales).toFixed(1)}%"></div></div>
+          <span class="state-val">${shortINR(r.sales)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderProducts() {
+      const filtered = DATA.products
+        .filter(p => activeCategory === 'All' || p.cat === activeCategory)
+        .sort((a, b) => b.sales - a.sales);
+
+      document.getElementById('prodCountBadge').textContent = `${filtered.length} Product${filtered.length === 1 ? '' : 's'}`;
+      document.getElementById('prodSub').textContent =
+        activeCategory === 'All'
+          ? 'Showing all 30 products ranked by total sales'
+          : `Showing ${filtered.length} products in ${activeCategory}`;
+
+      document.getElementById('prodTableBody').innerHTML = filtered.map((p, idx) => `
+        <tr>
+          <td style="color:var(--muted)">${idx + 1}</td>
+          <td style="font-weight:600">${p.name}</td>
+          <td><span class="cat-tag">${p.cat}</span></td>
+          <td class="num">${fmtInt.format(p.orders)}</td>
+          <td class="num" style="font-weight:600">₹${fmtINR2.format(p.sales)}</td>
+          <td class="num">₹${fmtINR2.format(p.sales / p.orders)}</td>
+          <td class="num">${p.rating.toFixed(2)} &#9733;</td>
+          <td class="num">${fmtInt.format(p.ratingCount)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDashboard() {
+      const slice = DATA.slices[activeCategory];
+      renderKPIs(slice);
+      renderCharts(slice);
+      renderStates(slice);
+      renderProducts();
+    }
+
+    document.getElementById('stateSearch').addEventListener('input', () => renderStates(DATA.slices[activeCategory]));
+
+    buildPills();
+    renderDashboard();
+  </script>
+</body>
+</html>
